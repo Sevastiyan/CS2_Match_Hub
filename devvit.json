@@ -1,0 +1,65 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "match-board",
+  "dev": { "subreddit": "match_board_dev" },
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "entry": "index.html",
+        "height": "tall"
+      },
+      "guide": {
+        "entry": "index.html"
+      }
+    }
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "reddit": true,
+    "redis": true
+  },
+  "triggers": {
+    "onPostSubmit": "/internal/discussion",
+    "onPostUpdate": "/internal/discussion",
+    "onPostDelete": "/internal/delete"
+  },
+  "forms": {
+    "importMatchday": "/internal/matchday/save"
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Create PGL Bucharest 2027 board",
+        "description": "Create a match board for PGL Bucharest 2027",
+        "forUserType": "moderator",
+        "location": "subreddit",
+        "endpoint": "/internal/boards/pgl-bucharest-2027",
+        "postFilter": "none"
+      },
+      {
+        "label": "Create today's match discussion",
+        "description": "Create a discussion for today's tournament matches",
+        "forUserType": "moderator",
+        "location": "post",
+        "endpoint": "/internal/matchday",
+        "postFilter": "currentApp"
+      },
+      {
+        "label": "Import matchday fixtures",
+        "description": "Update a tournament day from a Liquipedia matchday export",
+        "forUserType": "moderator",
+        "location": "post",
+        "endpoint": "/internal/matchday/import",
+        "postFilter": "currentApp"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "npm run build",
+    "dev": "node build.js --watch"
+  }
+}

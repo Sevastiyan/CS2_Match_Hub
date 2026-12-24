@@ -1,0 +1,669 @@
+{
+  "id": "pgl-bucharest-2027",
+  "title": "PGL Bucharest 2027",
+  "names": [
+    "PGL Bucharest 2027"
+  ],
+  "dates": "January 17th - January 24th, 2027",
+  "location": "Bucharest",
+  "timeZone": "Europe/Bucharest",
+  "source": "https://liquipedia.net/counterstrike/PGL/2027/Bucharest",
+  "hltv": "https://www.hltv.org/events/8293/pgl-bucharest-2027",
+  "matches": [],
+  "previewMatches": [
+    {
+      "teams": [
+        "Spirit",
+        "Legacy"
+      ],
+      "startsAt": "2027-01-17T00:00:00Z"
+    },
+    {
+      "teams": [
+        "Vitality",
+        "MOUZ"
+      ],
+      "startsAt": "2027-01-17T03:30:00Z"
+    },
+    {
+      "teams": [
+        "FURIA",
+        "Falcons"
+      ],
+      "startsAt": "2027-01-17T07:00:00Z"
+    }
+  ],
+  "guide": [
+    {
+      "title": "Teams",
+      "items": [
+        {
+          "label": "Team Spirit",
+          "url": "https://liquipedia.net/counterstrike/Team_Spirit",
+          "players": [
+            {
+              "name": "magixx",
+              "country": "Russia",
+              "code": "ru"
+            },
+            {
+              "name": "zont1x",
+              "country": "Ukraine",
+              "code": "ua"
+            },
+            {
+              "name": "donk",
+              "country": "Russia",
+              "code": "ru"
+            },
+            {
+              "name": "sh1ro",
+              "country": "Russia",
+              "code": "ru"
+            },
+            {
+              "name": "tN1R",
+              "country": "Belarus",
+              "code": "by"
+            }
+          ],
+          "coach": {
+            "name": "hally",
+            "country": "Russia",
+            "code": "ru"
+          }
+        },
+        {
+          "label": "Legacy",
+          "url": "https://liquipedia.net/counterstrike/Legacy",
+          "players": [
+            {
+              "name": "latto",
+              "country": "Brazil",
+              "code": "br"
+            },
+            {
+              "name": "dumau",
+              "country": "Brazil",
+              "code": "br"
+            },
+            {
+              "name": "arT",
+              "country": "Brazil",
+              "code": "br"
+            },
+            {
+              "name": "try",
+              "country": "Argentina",
+              "code": "ar"
+            }
+          ],
+          "coach": {
+            "name": "adr",
+            "country": "Brazil",
+            "code": "br"
+          }
+        },
+        {
+          "label": "Team Vitality",
+          "url": "https://liquipedia.net/counterstrike/Team_Vitality",
+          "players": [
+            {
+              "name": "apEX",
+              "country": "France",
+              "code": "fr"
+            },
+            {
+              "name": "ZywOo",
+              "country": "France",
+              "code": "fr"
+            },
+            {
+              "name": "flameZ",
+              "country": "Israel",
+              "code": "il"
+            },
+            {
+              "name": "mezii",
+              "country": "United Kingdom",
+              "code": "gb"
+            },
+            {
+              "name": "ropz",
+              "country": "Estonia",
+              "code": "ee"
+            }
+          ],
+          "coach": {
+            "name": "XTQZZZ",
+            "country": "France",
+            "code": "fr"
+          }
+        },
+        {
+          "label": "MOUZ",
+          "url": "https://liquipedia.net/counterstrike/MOUZ",
+          "players": [
+            {
+              "name": "torzsi",
+              "country": "Hungary",
+              "code": "hu"
+            },
+            {
+              "name": "xertioN",
+              "country": "Israel",
+              "code": "il"
+            },
+            {
+              "name": "Spinx",
+              "country": "Israel",
+              "code": "il"
+            },
+            {
+              "name": "xelex",
+              "country": "Hungary",
+              "code": "hu"
+            },
+            {
+              "name": "PR",
+              "country": "Czechia",
+              "code": "cz"
+            }
+          ],
+          "coach": {
+            "name": "sycrone",
+            "country": "Denmark",
+            "code": "dk"
+          }
+        },
+        {
+          "label": "G2 Esports",
+          "url": "https://liquipedia.net/counterstrike/G2_Esports",
+          "players": [
+            {
+              "name": "huNter-",
+              "country": "Bosnia and Herzegovina",
+              "code": "ba"
+            },
+            {
+              "name": "HeavyGod",
+              "country": "Israel",
+              "code": "il"
+            },
+            {
+              "name": "matys",
+              "country": "Slovakia",
+              "code": "sk"
+            },
+            {
+              "name": "NertZ",
+              "country": "Israel",
+              "code": "il"
+            },
+            {
+              "name": "r1nkle",
+              "country": "Ukraine",
+              "code": "ua"
+            }
+          ],
+          "coach": {
+            "name": "sAw",
+            "country": "Finland",
+            "code": "fi"
+          }
+        },
+        {
+          "label": "Team Falcons",
+          "url": "https://liquipedia.net/counterstrike/Team_Falcons",
+          "players": [
+            {
+              "name": "NiKo",
+              "country": "Bosnia and Herzegovina",
+              "code": "ba"
+            },
+            {
+              "name": "TeSeS",
+              "country": "Denmark",
+              "code": "dk"
+            },
+            {
+              "name": "m0NESY",
+              "country": "Russia",
+              "code": "ru"
+            }
+          ],
+          "coach": {
+            "name": "zonic",
+            "country": "Denmark",
+            "code": "dk"
+          }
+        },
+        {
+          "label": "FURIA",
+          "url": "https://liquipedia.net/counterstrike/FURIA",
+          "players": [
+            {
+              "name": "yuurih",
+              "country": "Brazil",
+              "code": "br"
+            },
+            {
+              "name": "KSCERATO",
+              "country": "Brazil",
+              "code": "br"
+            },
+            {
+              "name": "FalleN",
+              "country": "Brazil",
+              "code": "br"
+            },
+            {
+              "name": "molodoy",
+              "country": "Kazakhstan",
+              "code": "kz"
+            },
+            {
+              "name": "YEKINDAR",
+              "country": "Latvia",
+              "code": "lv"
+            }
+          ],
+          "coach": {
+            "name": "sidde",
+            "country": "Brazil",
+            "code": "br"
+          }
+        },
+        {
+          "label": "FUT Esports",
+          "url": "https://liquipedia.net/counterstrike/FUT_Esports",
+          "players": [
+            {
+              "name": "dem0n",
+              "country": "Ukraine",
+              "code": "ua"
+            },
+            {
+              "name": "Krabeni",
+              "country": "Kosovo",
+              "code": "xk"
+            },
+            {
+              "name": "dziugss",
+              "country": "Lithuania",
+              "code": "lt"
+            },
+            {
+              "name": "xfl0ud",
+              "country": "Turkey",
+              "code": "tr"
+            },
+            {
+              "name": "SunPayus",
+              "country": "Spain",
+              "code": "es"
+            }
+          ],
+          "coach": {
+            "name": "coolio",
+            "country": "Hungary",
+            "code": "hu"
+          }
+        },
+        {
+          "label": "Aurora Gaming",
+          "url": "https://liquipedia.net/counterstrike/Aurora_Gaming",
+          "players": [
+            {
+              "name": "XANTARES",
+              "country": "Turkey",
+              "code": "tr"
+            },
+            {
+              "name": "Wicadia",
+              "country": "Turkey",
+              "code": "tr"
+            },
+            {
+              "name": "woxic",
+              "country": "Turkey",
+              "code": "tr"
+            },
+            {
+              "name": "Jimpphat",
+              "country": "Finland",
+              "code": "fi"
+            },
+            {
+              "name": "kyxsan",
+              "country": "North Macedonia",
+              "code": "mk"
+            }
+          ],
+          "coach": {
+            "name": "ashhh",
+            "country": "United Kingdom",
+            "code": "gb"
+          }
+        },
+        {
+          "label": "Astralis",
+          "url": "https://liquipedia.net/counterstrike/Astralis",
+          "players": [
+            {
+              "name": "Staehr",
+              "country": "Denmark",
+              "code": "dk"
+            },
+            {
+              "name": "phzy",
+              "country": "Sweden",
+              "code": "se"
+            },
+            {
+              "name": "ryu",
+              "country": "Lithuania",
+              "code": "lt"
+            },
+            {
+              "name": "siuhy",
+              "country": "Poland",
+              "code": "pl"
+            }
+          ],
+          "coach": {
+            "name": "NEO",
+            "country": "Poland",
+            "code": "pl"
+          }
+        },
+        {
+          "label": "BetBoom Team",
+          "url": "https://liquipedia.net/counterstrike/BetBoom_Team",
+          "players": [
+            {
+              "name": "s1ren",
+              "country": "Russia",
+              "code": "ru"
+            },
+            {
+              "name": "zorte",
+              "country": "Russia",
+              "code": "ru"
+            },
+            {
+              "name": "Magnojez",
+              "country": "Russia",
+              "code": "ru"
+            },
+            {
+              "name": "Boombl4",
+              "country": "Russia",
+              "code": "ru"
+            },
+            {
+              "name": "d1Ledez",
+              "country": "Russia",
+              "code": "ru"
+            }
+          ],
+          "coach": {
+            "name": "Fierce",
+            "country": "Russia",
+            "code": "ru"
+          }
+        },
+        {
+          "label": "MIBR",
+          "url": "https://liquipedia.net/counterstrike/MIBR",
+          "players": [
+            {
+              "name": "insani",
+              "country": "Brazil",
+              "code": "br"
+            },
+            {
+              "name": "LNZ",
+              "country": "Sweden",
+              "code": "se"
+            },
+            {
+              "name": "venomzera",
+              "country": "Brazil",
+              "code": "br"
+            },
+            {
+              "name": "nqz",
+              "country": "Brazil",
+              "code": "br"
+            },
+            {
+              "name": "tomaszin",
+              "country": "Argentina",
+              "code": "ar"
+            }
+          ],
+          "coach": {
+            "name": "LETN1",
+            "country": "Serbia",
+            "code": "rs"
+          }
+        },
+        {
+          "label": "B8",
+          "url": "https://liquipedia.net/counterstrike/B8",
+          "players": [
+            {
+              "name": "npl",
+              "country": "Ukraine",
+              "code": "ua"
+            },
+            {
+              "name": "esenthial",
+              "country": "Ukraine",
+              "code": "ua"
+            },
+            {
+              "name": "alex666",
+              "country": "Ukraine",
+              "code": "ua"
+            },
+            {
+              "name": "kensizor",
+              "country": "Ukraine",
+              "code": "ua"
+            },
+            {
+              "name": "s1zzi",
+              "country": "Ukraine",
+              "code": "ua"
+            }
+          ],
+          "coach": {
+            "name": "Maddened",
+            "country": "Non-representing",
+            "code": ""
+          }
+        },
+        {
+          "label": "Nemiga Gaming",
+          "url": "https://liquipedia.net/counterstrike/Nemiga_Gaming",
+          "players": [
+            {
+              "name": "khaN",
+              "country": "Kazakhstan",
+              "code": "kz"
+            },
+            {
+              "name": "SYPH0",
+              "country": "Kazakhstan",
+              "code": "kz"
+            },
+            {
+              "name": "KaiR0N-",
+              "country": "Russia",
+              "code": "ru"
+            },
+            {
+              "name": "robo",
+              "country": "Russia",
+              "code": "ru"
+            },
+            {
+              "name": "Xant3r",
+              "country": "Russia",
+              "code": "ru"
+            }
+          ],
+          "coach": {
+            "name": "boX",
+            "country": "Belarus",
+            "code": "by"
+          }
+        },
+        {
+          "label": "BBL Esports",
+          "url": "https://liquipedia.net/counterstrike/BBL_Esports",
+          "players": [
+            {
+              "name": "Leakz",
+              "country": "Denmark",
+              "code": "dk"
+            },
+            {
+              "name": "salazar",
+              "country": "Denmark",
+              "code": "dk"
+            },
+            {
+              "name": "NickyB",
+              "country": "Denmark",
+              "code": "dk"
+            },
+            {
+              "name": "IceBerg",
+              "country": "Denmark",
+              "code": "dk"
+            },
+            {
+              "name": "MistR",
+              "country": "Denmark",
+              "code": "dk"
+            }
+          ],
+          "coach": {
+            "name": "wezx",
+            "country": "Denmark",
+            "code": "dk"
+          }
+        },
+        {
+          "label": "Apogee Esports",
+          "url": "https://liquipedia.net/counterstrike/Betclic_Apogee_Esports",
+          "players": [
+            {
+              "name": "Prism",
+              "country": "Poland",
+              "code": "pl"
+            },
+            {
+              "name": "Demho",
+              "country": "Poland",
+              "code": "pl"
+            },
+            {
+              "name": "Qlocuu",
+              "country": "Poland",
+              "code": "pl"
+            },
+            {
+              "name": "Ex1st",
+              "country": "Poland",
+              "code": "pl"
+            }
+          ],
+          "coach": {
+            "name": "SZPERO",
+            "country": "Poland",
+            "code": "pl"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Format",
+      "items": [
+        {
+          "label": "Group Stage",
+          "text": "16 Team Swiss System Format · All matches are Bo3 · Top 8 teams proceed to Playoffs"
+        },
+        {
+          "label": "Playoffs",
+          "text": "Single-Elimination bracket · All matches (excl. Grand Final) are Bo3 · Grand Final is Bo5"
+        }
+      ]
+    },
+    {
+      "title": "Broadcast",
+      "items": [
+        {
+          "label": "Broadcast talent",
+          "text": "TBA in the saved page"
+        },
+        {
+          "label": "English Speaking · Twitch",
+          "text": "PGL",
+          "url": "https://www.twitch.tv/PGL"
+        },
+        {
+          "label": "English Speaking · YouTube",
+          "text": "PGL",
+          "url": "https://www.youtube.com/PGL/live"
+        },
+        {
+          "label": "English Speaking · Kick",
+          "text": "PGL",
+          "url": "https://kick.com/PGL"
+        },
+        {
+          "label": "English Speaking · facebook.com",
+          "text": "PGL",
+          "url": "https://facebook.com/PGL/live"
+        },
+        {
+          "label": "France · Twitch",
+          "text": "CroissantStrike",
+          "url": "https://www.twitch.tv/CroissantStrike"
+        },
+        {
+          "label": "France · YouTube",
+          "text": "CroissantStrike",
+          "url": "https://www.youtube.com/@CroissantStrikeVOD/live"
+        }
+      ]
+    },
+    {
+      "title": "Event details",
+      "items": [
+        {
+          "label": "Organizer",
+          "text": "PGL",
+          "url": "https://liquipedia.net/counterstrike/PGL"
+        },
+        {
+          "label": "Venue",
+          "text": "PGL Studio"
+        },
+        {
+          "label": "Prize pool",
+          "text": "$1,000,000 USD"
+        },
+        {
+          "label": "Team slots",
+          "text": "16"
+        }
+      ]
+    }
+  ],
+  "watch": "https://www.twitch.tv/PGL"
+}

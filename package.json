@@ -1,0 +1,24 @@
+{
+  "name": "match-board",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.18.0"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test",
+    "preview": "npm run build && node preview.js",
+    "playtest": "devvit playtest"
+  },
+  "dependencies": {
+    "@devvit/web": "0.15.9",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "devvit": "0.15.9",
+    "esbuild": "^0.27.0"
+  },
+  "version": "0.0.0",
+  "license": "BSD-3-Clause"
+}

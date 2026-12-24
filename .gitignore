@@ -1,0 +1,5 @@
+node_modules/
+dist/
+__pycache__/
+tools/tournaments/*
+!tools/tournaments/README.md
