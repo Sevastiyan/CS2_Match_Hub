@@ -4,8 +4,12 @@
   "names": [
     "PGL Bucharest 2027"
   ],
-  "dates": "January 17th - January 24th, 2027",
+  "dates": "17–24 January 2027",
+  "startDate": "2027-01-17",
+  "endDate": "2027-01-24",
   "location": "Bucharest",
+  "country": "Romania",
+  "countryCode": "ro",
   "timeZone": "Europe/Bucharest",
   "source": "https://liquipedia.net/counterstrike/PGL/2027/Bucharest",
   "hltv": "https://www.hltv.org/events/8293/pgl-bucharest-2027",
@@ -31,7 +35,14 @@
         "Falcons"
       ],
       "startsAt": "2027-01-17T07:00:00Z"
-    }
+    },
+    { "teams": ["G2", "MIBR"], "startsAt": "2027-01-17T09:00:00Z" },
+    { "teams": ["Astralis", "B8"], "startsAt": "2027-01-17T11:00:00Z" },
+    { "teams": ["Aurora", "Nemiga"], "startsAt": "2027-01-17T13:00:00Z" },
+    { "teams": ["FUT", "BBL"], "startsAt": "2027-01-17T15:00:00Z" },
+    { "teams": ["BetBoom", "Apogee"], "startsAt": "2027-01-17T17:00:00Z" },
+    { "teams": ["Spirit", "MOUZ"], "startsAt": "2027-01-18T10:00:00Z" },
+    { "teams": ["Falcons", "G2"], "startsAt": "2027-01-18T13:00:00Z" }
   ],
   "guide": [
     {
@@ -595,11 +606,11 @@
       "items": [
         {
           "label": "Group Stage",
-          "text": "16 Team Swiss System Format · All matches are Bo3 · Top 8 teams proceed to Playoffs"
+          "text": "16 teams · Swiss · Best of 3 · Top 8 advance"
         },
         {
           "label": "Playoffs",
-          "text": "Single-Elimination bracket · All matches (excl. Grand Final) are Bo3 · Grand Final is Bo5"
+          "text": "Single elimination · Best of 3 · Best of 5 final"
         }
       ]
     },

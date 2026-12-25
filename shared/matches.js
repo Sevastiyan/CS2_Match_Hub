@@ -1,7 +1,9 @@
+import { fixtureDay } from './dates.js';
+
 const matchLink = /^https:\/\/(?:www\.)?hltv\.org\/matches\/(\d+)\//i;
 const redditId = /^t3_([a-z0-9]+)$/i;
 
-function key(value) {
+export function key(value) {
   return value.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[łŁ]/g, 'l')
     .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
@@ -54,7 +56,7 @@ export function readDiscussion({ id, title, body, editedAt, createdAt }, event) 
   return discussion;
 }
 
-function pairing(teams) {
+export function pairing(teams) {
   return teams.map(key).sort().join('|');
 }
 
@@ -92,63 +94,6 @@ export function boardRows(schedule, discussions, now = Date.now()) {
   });
 }
 
-export function matchdayDate(time, timeZone = 'UTC') {
-  const parts = new Intl.DateTimeFormat('en', {
-    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(time);
-  const part = type => parts.find(entry => entry.type === type).value;
-  return [part('year'), part('month'), part('day')].join('-');
-}
-
-export function matchesOnDay(matches, date, timeZone) {
-  return matches.filter(match => {
-    const start = Date.parse(match.startsAt);
-    return Number.isFinite(start) && matchdayDate(start, timeZone) === date;
-  });
-}
-
-export function matchdayTitle(event, date) {
-  const label = new Intl.DateTimeFormat('en', {
-    timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric',
-  }).format(new Date(date + 'T00:00:00Z'));
-  return event.title + ' | Daily Match Discussion | ' + label;
-}
-
-export function readMatchdayImport(input, event) {
-  const { date, matches } = input;
-  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-  const midnight = Date.parse(date + 'T00:00:00Z');
-  if (!Number.isFinite(midnight) || matchdayDate(midnight) !== date) return null;
-  if (!Array.isArray(matches) || !matches.length || matches.length > 100) return null;
-  const ids = new Set();
-  const withoutId = new Set();
-  const fixtures = [];
-  for (const fixture of matches) {
-    if (!fixture || typeof fixture !== 'object') return null;
-    const { matchId, teams, startsAt } = fixture;
-    if (matchId !== undefined && (typeof matchId !== 'string' || !/^\d{1,12}$/.test(matchId)
-      || ids.has(matchId))) return null;
-    if (!Array.isArray(teams) || teams.length !== 2 || teams.some(team =>
-      typeof team !== 'string' || !team.trim() || team.length > 100 || /^(tbd|tba)$/i.test(team.trim()))) return null;
-    if (key(teams[0]) === key(teams[1])) return null;
-    if (typeof startsAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(startsAt)) return null;
-    const start = Date.parse(startsAt);
-    if (!Number.isFinite(start) || new Date(start).toISOString().slice(0, 19) !== startsAt.slice(0, 19)
-      || matchdayDate(start, event.timeZone) !== date) return null;
-    const cleaned = { teams: teams.map(team => team.trim()), startsAt };
-    if (matchId !== undefined) {
-      ids.add(matchId);
-      cleaned.matchId = matchId;
-    } else {
-      const slot = start + ':' + pairing(teams);
-      if (withoutId.has(slot)) return null;
-      withoutId.add(slot);
-    }
-    fixtures.push(cleaned);
-  }
-  return { date, matches: fixtures };
-}
-
 export function scheduleWithImports(event, imports) {
   const days = new Set(imports.map(snapshot => snapshot.date));
   const latestById = new Map();
@@ -161,8 +106,7 @@ export function scheduleWithImports(event, imports) {
   }
   const bundled = event.matches.filter(match => {
     if (latestById.has(match.matchId)) return false;
-    const start = Date.parse(match.startsAt);
-    return !Number.isFinite(start) || !days.has(matchdayDate(start, event.timeZone));
+    return !days.has(fixtureDay(match, event.timeZone));
   });
   return [...bundled, ...latestById.values(), ...unidentified];
 }

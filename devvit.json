@@ -23,21 +23,23 @@
     "redis": true
   },
   "triggers": {
+    "onAppUpgrade": "/internal/upgrade",
     "onPostSubmit": "/internal/discussion",
     "onPostUpdate": "/internal/discussion",
     "onPostDelete": "/internal/delete"
   },
   "forms": {
+    "selectTournament": "/internal/boards/create",
     "importMatchday": "/internal/matchday/save"
   },
   "menu": {
     "items": [
       {
-        "label": "Create PGL Bucharest 2027 board",
-        "description": "Create a match board for PGL Bucharest 2027",
+        "label": "Manage tournament board",
+        "description": "Import a tournament, update its board or open a saved event",
         "forUserType": "moderator",
         "location": "subreddit",
-        "endpoint": "/internal/boards/pgl-bucharest-2027",
+        "endpoint": "/internal/boards/select",
         "postFilter": "none"
       },
       {

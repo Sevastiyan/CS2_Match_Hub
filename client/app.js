@@ -1,108 +1,81 @@
 import './reddit-links.js';
+import { tournamentDays, matchdayDate } from '../shared/dates.js';
+import { context, getWebViewMode, requestExpandedMode } from '@devvit/web/client';
+import { byId, updateLink } from './ui.js';
+import { renderMatches } from './views/matches.js';
+import { renderOverview } from './views/overview.js';
+import { renderTeams } from './views/teams.js';
 
-const byId = id => document.getElementById(id);
-const list = byId('matches');
 const message = byId('message');
 const utc = byId('utc');
 const hide = byId('hide');
 let previous;
-let matches = [];
-const logos = new Set(TEAM_LOGOS);
-const flags = new Set(COUNTRY_FLAGS);
-const aliases = new Map(Object.entries({
-  navi: 'natusvincere', g2: 'g2esports', fut: 'futesports', spirit: 'teamspirit',
-  liquid: 'teamliquid', vitality: 'teamvitality', falcons: 'teamfalcons', faze: 'fazeclan',
-  nip: 'ninjasinpyjamas', mongolz: 'themongolz', aurora: 'auroragaming',
-  '9z': '9zteam', imperial: 'imperialesports', lvg: 'lynnvisiongaming',
-  parivision: 'pvision', betboom: 'bbteam', betboomteam: 'bbteam', '100t': '100thieves',
-  bbl: 'bblesports', luminosity: 'luminositygaming', gl: 'gamerlegion',
-  apogee: 'betclicapogeeesports', apogeeesports: 'betclicapogeeesports',
-}));
+let schedule;
+let chosenDay;
+let selectedTeam;
+let previousTeams;
 
-function element(tag, text, className) {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+const preview = !context && ['localhost', '127.0.0.1'].includes(location.hostname);
+const viewKey = 'match-board-view-' + context?.postId;
+const expand = byId('expand');
+let panel = byId('matches-panel');
+let expanded = Boolean(context && getWebViewMode() === 'expanded');
+document.documentElement.classList.toggle('expanded', expanded);
+expand.hidden = expanded;
 
-function threadLink(match, url, label) {
-  const link = element('a', label);
-  link.href = url;
-  link.setAttribute('aria-label', match.teams.join(' vs. ') + ' · ' + label + ' thread');
-  return link;
-}
-
-function teamLogo(name) {
-  const key = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const file = (aliases.get(key) ?? key) + '.png';
-  if (logos.has(file)) {
-    const image = new Image();
-    image.alt = '';
-    image.addEventListener('error', () => image.remove(), { once: true });
-    image.src = './logos/' + file;
-    return image;
+function fitPanel() {
+  byId('controls').hidden = panel.id !== 'matches-panel' || !schedule?.dates.length;
+  byId('event-sources').hidden = panel.id !== 'overview-panel' || !byId('event-sources').querySelector('a:not([hidden])');
+  // Inline previews show complete entries only. Omitted links must also leave the tab order.
+  for (const node of panel.querySelectorAll('[data-omitted]')) node.removeAttribute('data-omitted');
+  if (expanded) return;
+  const bottom = panel.getBoundingClientRect().bottom;
+  const entries = panel.querySelectorAll('tbody tr, dl:not(#lineup) > div, #lineup dd, #teams button');
+  const omitted = Array.from(entries).filter(entry => entry.getBoundingClientRect().bottom > bottom);
+  for (const entry of omitted) entry.setAttribute('data-omitted', '');
+  for (const table of panel.querySelectorAll('table')) {
+    if (!table.querySelector('tbody tr:not([data-omitted])')) table.setAttribute('data-omitted', '');
   }
-}
-
-function teamCell(name, lost) {
-  const cell = element('td', '', lost ? 'lost' : '');
-  const team = element('span', '', 'team');
-  team.append(element('span', name));
-  const logo = teamLogo(name);
-  if (logo) team.append(logo);
-  cell.append(team);
-  return cell;
-}
-
-function matchRow(match, clock) {
-  const row = document.createElement('tr');
-  const current = match.status === 'Scheduled now';
-  if (current) row.className = 'current';
-  const [left, right] = match.teams;
-  const time = match.startsAt ? clock.format(new Date(match.startsAt)) : 'TBA';
-  const showScore = match.score && !hide.checked;
-  const middle = element('td', '', 'middle');
-  if (showScore) {
-    middle.append(threadLink(match, match.url, match.score));
-  } else {
-    middle.textContent = match.score ? 'Final' : time;
-  }
-  if (current) middle.append(element('small', 'Scheduled now'));
-  if (match.status === 'Result pending') middle.append(element('small', 'Result pending'));
-  const threads = element('div', '', 'threads');
-  if (match.discussionUrl) threads.append(threadLink(match, match.discussionUrl, 'Match'));
-  if (match.score) threads.append(threadLink(match, match.url, 'Post-match'));
-  if (threads.childElementCount) middle.append(threads);
-  const [a, b] = showScore ? match.score.split('–').map(Number) : [];
-  row.append(teamCell(left, a < b), middle, teamCell(right, b < a));
-  return row;
+  expand.textContent = omitted.length ? 'View all ↗' : 'Expand ↗';
 }
 
 function draw() {
-  const timeZone = utc.checked ? 'UTC' : undefined;
-  const date = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone });
-  const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone });
-  const fragment = document.createDocumentFragment();
-  let lastDay, body;
-  for (const match of matches) {
-    const day = match.startsAt ? date.format(new Date(match.startsAt)) : 'Other matches';
-    if (lastDay !== day) {
-      const table = document.createElement('table');
-      table.createCaption().textContent = day;
-      body = table.createTBody();
-      fragment.append(table);
-      lastDay = day;
-    }
-    body.append(matchRow(match, clock));
-  }
-  list.replaceChildren(fragment);
+  renderMatches(schedule, expanded, chosenDay, selectDay);
+  fitPanel();
+}
+
+function selectDay(day) {
+  chosenDay = day;
+  draw();
+  byId('dates').querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
 }
 
 utc.addEventListener('change', draw);
 hide.addEventListener('change', draw);
 
-const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+expand.addEventListener('click', event => {
+  if (!preview) {
+    try {
+      localStorage.setItem(viewKey, JSON.stringify({
+        panel: panel.id, team: selectedTeam, utc: utc.checked, hide: hide.checked,
+      }));
+    } catch {
+      // Some clients isolate storage between web views.
+    }
+    requestExpandedMode(event, 'guide');
+    return;
+  }
+  expanded = !expanded;
+  document.documentElement.classList.toggle('expanded', expanded);
+  expand.textContent = 'Collapse';
+  draw();
+});
+const panelResize = new ResizeObserver(fitPanel);
+for (const section of document.querySelectorAll('[role="tabpanel"]')) {
+  panelResize.observe(section);
+}
+
 function selectTab(selected) {
   for (const tab of tabs) {
     const active = tab === selected;
@@ -110,7 +83,9 @@ function selectTab(selected) {
     tab.tabIndex = active ? 0 : -1;
     byId(tab.getAttribute('aria-controls')).hidden = !active;
   }
-  selected.focus();
+  panel = byId(selected.getAttribute('aria-controls'));
+  selected.focus({ preventScroll: true });
+  fitPanel();
 }
 
 for (const tab of tabs) {
@@ -130,138 +105,52 @@ for (const tab of tabs) {
   });
 }
 
-function updateLink(id, url) {
-  const link = byId(id);
-  link.hidden = !url;
-  if (url) link.href = url;
-  else link.removeAttribute('href');
-}
-
-let previousGuide;
-
-function renderDetails(container, items) {
-  const fragment = document.createDocumentFragment();
-  for (const item of items) {
-    const row = document.createElement('div');
-    const term = document.createElement('dt');
-    if (item.url) {
-      const link = element('a', item.label + ' ↗');
-      link.href = item.url;
-      term.append(link);
-    } else {
-      term.textContent = item.label;
-    }
-    row.append(term, element('dd', item.text));
-    fragment.append(row);
-  }
-  container.replaceChildren(fragment);
-}
-
-function rosterMember(person) {
-  const member = element('span', '', 'member');
-  if (flags.has(person.code + '.png')) {
-    const flag = new Image();
-    flag.src = './flags/' + person.code + '.png';
-    flag.alt = person.country;
-    flag.title = person.country;
-    member.append(flag);
-  }
-  member.append(element('span', person.name));
-  return member;
-}
-
-function renderTeams(teams) {
-  const fragment = document.createDocumentFragment();
-  for (const team of teams) {
-    const row = document.createElement('tr');
-    const name = document.createElement('th');
-    name.scope = 'row';
-    const identity = element('div', '', 'identity');
-    const logo = teamLogo(team.label);
-    if (logo) identity.append(logo);
-    if (team.url) {
-      const link = element('a', team.label);
-      link.href = team.url;
-      identity.append(link);
-    } else {
-      identity.append(team.label);
-    }
-    name.append(identity);
-    const players = document.createElement('td');
-    const coach = document.createElement('td');
-    // Older event guides have a single roster string.
-    const [legacyPlayers, legacyCoach] = (team.text ?? '').split(/(?: · )?Coach: /);
-    if (team.players?.length) {
-      const lineup = element('div', '', 'lineup');
-      lineup.append(...team.players.map(rosterMember));
-      players.append(lineup);
-    } else {
-      players.textContent = legacyPlayers || 'TBA';
-    }
-    coach.append(team.coach ? rosterMember(team.coach) : legacyCoach || '—');
-    row.append(name, players, coach);
-    fragment.append(row);
-  }
-  byId('teams').replaceChildren(fragment);
-  byId('rosters').hidden = !teams.length;
-  byId('teams-empty').hidden = teams.length > 0;
-}
-
-function updateGuide(data) {
-  const groups = data.guide ?? [];
-  const itemsFor = title => groups.find(group => group.title === title)?.items ?? [];
-  const items = [];
-  if (data.dates) items.push({ label: 'Dates', text: data.dates });
-  if (data.location) items.push({ label: 'Location', text: data.location });
-  items.push(...itemsFor('Event details'));
-  const format = itemsFor('Format');
-  const teams = itemsFor('Teams');
-  const snapshot = JSON.stringify([items, format, teams]);
-  if (previousGuide === snapshot) return;
-  previousGuide = snapshot;
-  renderDetails(byId('overview'), items);
-  byId('format-label').hidden = !format.length;
-  renderDetails(byId('format'), format);
-  renderTeams(teams);
-}
-
 async function refresh() {
   try {
     const response = await fetch('/api/board' + location.search, { cache: 'no-store' });
     if (!response.ok) throw new Error('Could not load matches');
     const data = await response.json();
     const snapshot = JSON.stringify(data);
-    if (snapshot !== previous) {
+    if (snapshot !== previous || schedule?.today !== matchdayDate(Date.now(), data.timeZone)) {
       byId('title').textContent = data.matchday ? data.title.split(' | Daily Match Discussion | ')[0] : data.title;
-      const dates = data.matchday
-        ? new Date(data.matchday + 'T00:00:00Z').toLocaleDateString('en-GB', {
-          weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC',
-        })
-        : data.dates;
-      byId('event-details').textContent = [dates, data.location].filter(Boolean).join(' · ');
-      updateLink('watch', data.watch);
       updateLink('board', data.boardUrl);
-      updateLink('liquipedia-source', data.source);
-      updateLink('hltv-source', data.hltv);
-      byId('event-sources').hidden = !data.source && !data.hltv;
-      updateGuide(data);
-      matches = data.matches.sort((a, b) =>
+      renderOverview(data);
+      const teams = data.guide?.find(group => group.title === 'Teams')?.items ?? [];
+      const rosterSnapshot = JSON.stringify(teams);
+      if (rosterSnapshot !== previousTeams) {
+        renderTeams(teams, selectedTeam, team => {
+          selectedTeam = team;
+          fitPanel();
+        });
+        previousTeams = rosterSnapshot;
+      }
+      data.matches.sort((a, b) =>
         (Date.parse(a.startsAt) || Infinity) - (Date.parse(b.startsAt) || Infinity));
-      byId('controls').hidden = !matches.length;
-      const sample = byId('sample');
-      sample.hidden = !data.demoFixtures;
+      schedule = tournamentDays(data);
       draw();
       previous = snapshot;
     }
     message.textContent = '';
-    byId('empty').textContent = data.matches.length ? '' : data.matchday
-      ? 'No fixtures are scheduled for this matchday.'
-      : 'Waiting for the first fixtures or match threads.';
   } catch {
     message.textContent = previous ? 'Showing the last available update.' : 'Could not load matches. Retrying shortly.';
   } finally {
+    fitPanel();
     setTimeout(refresh, 30_000);
   }
 }
 
+if (expanded) {
+  try {
+    const view = JSON.parse(localStorage.getItem(viewKey));
+    const tab = tabs.find(tab => tab.getAttribute('aria-controls') === view?.panel);
+    if (tab) {
+      selectedTeam = view.team;
+      utc.checked = view.utc === true;
+      hide.checked = view.hide === true;
+      selectTab(tab);
+    }
+  } catch {
+    // Use the default tab if the inline view's preferences are unavailable.
+  }
+}
 refresh();

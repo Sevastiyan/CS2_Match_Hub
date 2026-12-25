@@ -14,7 +14,7 @@ const builds = [
     bundle: true, minify: true, format: 'esm', platform: 'browser',
   },
   {
-    entryPoints: ['server.js'], outfile: 'dist/server/index.cjs', bundle: true,
+    entryPoints: ['server/index.js'], outfile: 'dist/server/index.cjs', bundle: true,
     platform: 'node', format: 'cjs', target: 'node24', metafile: true,
     plugins: [{
       name: 'verify-server-bundle',

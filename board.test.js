@@ -1,17 +1,57 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import {
-  boardRows, eventFromTitle, matchdayDate, matchesOnDay, readDiscussion,
-  readMatchdayImport, scheduleWithImports,
-} from './board.js';
+import { readFileSync, readdirSync } from 'node:fs';
+import { boardRows, eventFromTitle, readDiscussion, scheduleWithImports } from './shared/matches.js';
+import { matchdayDate, matchesOnDay, tournamentDays } from './shared/dates.js';
+import { readMatchdayImport } from './server/imports.js';
 import { events } from './events/index.js';
+import { boardMarkdown } from './server/markdown.js';
 
 const bucharest = events.find(event => event.id === 'pgl-bucharest-2027');
+
+test('navigation covers empty days and defaults to the current tournament date within bounds', () => {
+  const event = { ...bucharest, matches: [] };
+  const before = tournamentDays(event, Date.parse('2027-01-01'));
+  assert.equal(before.dates.length, 8);
+  assert.equal(before.initial, '2027-01-17');
+  assert.equal(tournamentDays(event, Date.parse('2027-01-18T22:01Z')).initial, '2027-01-19');
+  assert.equal(tournamentDays(event, Date.parse('2027-02-01')).initial, '2027-01-24');
+});
+
+test('navigation groups fixtures by venue date and retains undated discussions', () => {
+  const matches = [{ startsAt: '2027-01-17T23:00Z' }, { teams: ['A', 'B'] }];
+  const { groups, dates } = tournamentDays({ ...bucharest, matches });
+  assert.deepEqual(groups.get('2027-01-18'), [matches[0]]);
+  assert.equal(dates.at(-1), 'TBA');
+  assert.deepEqual(groups.get('TBA'), [matches[1]]);
+  assert.deepEqual(tournamentDays({ ...bucharest, matches: [], matchday: '2027-01-17' }).dates, ['2027-01-17']);
+});
 const title = 'Legacy vs. Spirit / PGL Bucharest 2027 - Final / Post-Match Discussion';
 const body = '| Legacy | [1-2](https://www.hltv.org/matches/123/bucharest) | Spirit |';
 const start = '2027-01-24T15:00:00Z';
 const schedule = [{ teams: ['Spirit', 'Legacy'], startsAt: start, matchId: '123' }];
+
+test('Old Reddit daily Markdown filters by local day and shows UTC dates, scores and threads', () => {
+  const live = readDiscussion({ id: 't3_live', title: title.replace('Post-Match', 'Live'), body }, bucharest);
+  const result = readDiscussion({ id: 't3_final', title, body }, bucharest);
+  const early = { teams: ['A|B', 'C'], startsAt: '2027-01-23T22:30:00Z' };
+  const rows = boardRows([...schedule, early, ...bucharest.previewMatches], [live, result]);
+  const text = boardMarkdown(bucharest, rows, '2027-01-24', 'https://www.reddit.com/comments/board');
+  assert.ok(text.includes('2027-01-23 | 22:30 | A\\|B vs C'));
+  assert.ok(text.indexOf('22:30') < text.indexOf('15:00'));
+  assert.ok(text.includes('Spirit vs Legacy | 2–1 | [Match](' + live.url + ') · [Post-match](' + result.url + ')'));
+  assert.match(text, /Full tournament board/);
+  assert.doesNotMatch(text, /MOUZ|### Teams/);
+});
+
+test('Old Reddit board includes tournament details and flagged rosters before matches are available', () => {
+  const text = boardMarkdown(bucharest, []);
+  assert.match(text, /Waiting for confirmed fixtures/);
+  assert.match(text, /### Overview[\s\S]+### Format[\s\S]+### Teams/);
+  assert.ok(text.includes('| Team | Players | Coach |'));
+  assert.ok(text.includes('🇷🇺 magixx'));
+  assert.doesNotMatch(text, /Spirit vs Legacy|### Broadcast/);
+});
 
 test('links a matching result and preserves score orientation', () => {
   const post = readDiscussion({ id: 't3_abc', title, body }, bucharest);
@@ -59,9 +99,11 @@ test('matches accented event names using their plain-letter spelling', () => {
   assert.equal(eventFromTitle('Team A vs Team B / PGL Lodz 2027 / Live Discussion', [lodz]), lodz);
 });
 
-test('PGL preview fixtures stay on the first day', () => {
-  assert.equal(bucharest.previewMatches.length, 3);
-  assert.ok(bucharest.previewMatches.every(match => match.startsAt.startsWith('2027-01-17')));
+test('PGL preview covers a busy opening day, a second day and an empty day', () => {
+  const { groups } = tournamentDays({ ...bucharest, matches: bucharest.previewMatches });
+  assert.equal(groups.get('2027-01-17').length, 8);
+  assert.equal(groups.get('2027-01-18').length, 2);
+  assert.equal(groups.get('2027-01-19').length, 0);
 });
 
 test('uses the tournament date at midnight and keeps only that day’s scheduled rows', () => {
@@ -112,11 +154,32 @@ test('keeps every Liquipedia fixture and links a result without a schedule-side 
   assert.deepEqual(rows[1].teams, parallel.teams);
 });
 
-test('PGL Bucharest is the only configured board and old guide links use the board', () => {
+test('Masters snapshot keeps timed and date-only pairings together without inventing times', () => {
+  const masters = events.find(event => event.id === 'pgl-masters-bucharest-2026');
+  const date = '2026-10-24';
+  const { initial, groups } = tournamentDays(masters, Date.parse('2026-11-01'));
+  assert.equal(initial, date);
+  assert.equal(groups.get(date).length, 8);
+  const matches = matchesOnDay(masters.matches, date, masters.timeZone);
+  assert.equal(matches.filter(row => row.startsAt).length, 5);
+  assert.equal(new Set(matches.flatMap(row => row.teams)).size, 16);
+  const input = { date, matches };
+  assert.deepEqual(readMatchdayImport(input, masters), input);
+  const untimed = matches.find(row => row.matchday);
+  assert.equal(readMatchdayImport({ date: '2026-10-25', matches: [untimed] }, masters), null);
+  assert.deepEqual(scheduleWithImports(masters, [input]), matches);
+  assert.match(boardMarkdown(masters, matches, date), /2026-10-24 \(venue\) \| TBA/);
+});
+
+test('one moderator picker covers every event file and old guide links use the board', () => {
   const config = JSON.parse(readFileSync(new URL('./devvit.json', import.meta.url), 'utf8'));
-  const endpoints = config.menu.items.filter(item => item.location === 'subreddit').map(item => item.endpoint);
-  assert.deepEqual(events.map(event => event.id), ['pgl-bucharest-2027']);
-  assert.deepEqual(endpoints, ['/internal/boards/pgl-bucharest-2027']);
+  const actions = config.menu.items.filter(item => item.location === 'subreddit');
+  assert.equal(actions.length, 1);
+  assert.equal(actions[0].forUserType, 'moderator');
+  assert.equal(actions[0].endpoint, '/internal/boards/select');
+  assert.equal(config.forms.selectTournament, '/internal/boards/create');
+  const files = readdirSync(new URL('./events/examples/', import.meta.url)).filter(file => file.endsWith('.json'));
+  assert.deepEqual(events.map(event => event.id + '.json').sort(), files.sort());
   assert.ok(config.menu.items.some(item => item.endpoint === '/internal/matchday'
     && item.location === 'post' && item.forUserType === 'moderator' && item.postFilter === 'currentApp'));
   assert.equal(config.post.entrypoints.guide.entry, config.post.entrypoints.default.entry);

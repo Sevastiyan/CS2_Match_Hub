@@ -1,0 +1,77 @@
+import { context, redis } from '@devvit/web/server';
+import { allEvents, findEvent, eventForPost, boardKey, matchesFor, saveTournament } from './storage.js';
+import { readTournamentImport } from './imports.js';
+import { postUrl, refreshFallbacks, submitBoardPost } from './posts.js';
+import { matchesOnDay, matchdayTitle } from '../shared/dates.js';
+
+export async function upgrade(_req, res) {
+  for (const event of await allEvents()) await refreshFallbacks(event);
+  res.json({});
+}
+
+export async function getBoard(_req, res) {
+  const event = await eventForPost(context.postId);
+  if (!event) return res.status(404).json({ error: 'This post is not linked to a tournament board.' });
+  const { previewMatches, ...details } = event;
+  const matches = await matchesFor(event);
+  const date = context.postData?.matchday;
+  if (typeof date !== 'string') return res.json({ ...details, matches });
+  const boardId = await redis.get(boardKey(event.id));
+  res.json({
+    ...details,
+    title: matchdayTitle(event, date),
+    matchday: date,
+    boardUrl: boardId ? postUrl(boardId) : undefined,
+    matches: matchesOnDay(matches, date, event.timeZone),
+  });
+}
+
+export async function selectBoard(_req, res) {
+  const events = await allEvents();
+  res.json({ showForm: {
+    name: 'selectTournament',
+    form: {
+      title: 'Tournament board',
+      acceptLabel: 'Save and open',
+      fields: [{
+        name: 'tournament', label: 'Choose a saved tournament', type: 'select',
+        options: events.map(event => ({ label: event.title, value: event.id })),
+      }, {
+        name: 'payload', label: 'Or paste a tournament export', type: 'paragraph',
+        helpText: 'Paste the MB1 text from tools/exports. This creates a new board or updates the matching post.',
+      }],
+    },
+  } });
+}
+
+export async function createBoard(req, res) {
+  const selection = req.body?.tournament;
+  const eventId = Array.isArray(selection) && selection.length === 1 ? selection[0] : selection;
+  const payload = typeof req.body?.payload === 'string' ? req.body.payload.trim() : '';
+  const event = payload ? readTournamentImport(payload) : await findEvent(eventId);
+  if (payload && !event) return res.json({ showToast: 'Invalid export. Paste the entire MB1 file from tools/exports.' });
+  if (payload && (Array.isArray(selection) ? selection.length : selection) && eventId !== event.id) {
+    return res.json({ showToast: 'The export and selected tournament do not match.' });
+  }
+  if (!event) return res.json({ showToast: 'Choose one tournament.' });
+  const postKey = boardKey(event.id);
+  const lockKey = postKey + '-creating';
+  const acquired = await redis.set(lockKey, '1', {
+    nx: true, expiration: new Date(Date.now() + 60_000),
+  });
+  if (!acquired) return res.json({ showToast: 'The board is being created.' });
+  try {
+    const existing = await redis.get(postKey);
+    if (payload) {
+      if (!await saveTournament(event)) {
+        return res.json({ showToast: 'This ID belongs to a different tournament or time zone.' });
+      }
+      if (existing) await refreshFallbacks(event);
+    }
+    if (existing) return res.json({ navigateTo: postUrl(existing) });
+    const post = await submitBoardPost(event);
+    res.json({ navigateTo: postUrl(post.id) });
+  } finally {
+    await redis.del(lockKey);
+  }
+}

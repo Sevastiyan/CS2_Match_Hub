@@ -6,11 +6,7 @@
 <link rel="stylesheet" href="./style.css">
 <main>
   <header>
-    <div>
-      <h1 id="title">Loading tournament…</h1>
-      <p id="event-details"></p>
-    </div>
-    <a id="watch" hidden>Watch stream</a>
+    <h1 id="title">Loading tournament…</h1>
   </header>
   <div role="tablist" aria-label="Tournament">
     <button type="button" role="tab" id="matches-tab" aria-controls="matches-panel" aria-selected="true">Matches</button>
@@ -19,33 +15,46 @@
   </div>
   <p id="message" role="status">Loading matches…</p>
   <section id="matches-panel" role="tabpanel" aria-labelledby="matches-tab">
-    <div id="controls" hidden>
-      <label><input type="checkbox" id="utc"> UTC</label>
-      <label><input type="checkbox" id="hide"> Hide scores</label>
+    <div id="days" role="group" aria-label="Tournament dates" hidden>
+      <button id="earlier" aria-label="Previous day">‹</button>
+      <div id="dates"></div>
+      <button id="later" aria-label="Next day">›</button>
+    </div>
+    <div id="single-day" hidden>
+      <strong id="day-label"></strong>
+      <a id="board" hidden>Full tournament board ↗</a>
     </div>
     <p id="empty"></p>
     <div class="match-list" id="matches"></div>
-    <a id="board" hidden>Full tournament board ↗</a>
-    <p id="sample" hidden>Local preview · Sample fixtures</p>
   </section>
   <section id="overview-panel" role="tabpanel" aria-labelledby="overview-tab" hidden>
+    <h2 id="event-label">Tournament</h2>
+    <dl id="overview"></dl>
+    <h2 id="format-label" hidden>Format</h2>
+    <dl id="format"></dl>
+    <h2 id="talent-label" hidden>Event talent</h2>
+    <dl id="talent"></dl>
+  </section>
+  <section id="teams-panel" role="tabpanel" aria-labelledby="teams-tab" hidden>
+    <p id="teams-empty" hidden>Teams haven’t been announced yet.</p>
+    <div id="teams"></div>
+    <div id="roster" hidden>
+      <button type="button" id="all-teams">← All teams</button>
+      <h2 id="team-name"></h2>
+      <dl id="lineup"></dl>
+    </div>
+  </section>
+  <footer>
     <nav id="event-sources" aria-label="Tournament coverage" hidden>
       <a id="liquipedia-source" hidden>Liquipedia ↗</a>
       <a id="hltv-source" hidden>HLTV ↗</a>
     </nav>
-    <dl id="overview"></dl>
-    <h2 id="format-label" hidden>Format</h2>
-    <dl id="format"></dl>
-  </section>
-  <section id="teams-panel" role="tabpanel" aria-labelledby="teams-tab" hidden>
-    <p id="teams-empty" hidden>Teams haven’t been announced yet.</p>
-    <table id="rosters" aria-label="Team rosters" hidden>
-      <thead>
-        <tr><th scope="col">Team</th><th scope="col">Players</th><th scope="col">Coach</th></tr>
-      </thead>
-      <tbody id="teams"></tbody>
-    </table>
-  </section>
+    <div id="controls" hidden>
+      <label id="time-mode"><span>Local</span><input type="checkbox" id="utc" aria-label="Show times in UTC"><span>UTC</span></label>
+      <label><input type="checkbox" id="hide"> Hide scores</label>
+    </div>
+    <button type="button" id="expand">Expand ↗</button>
+  </footer>
 </main>
 <script type="module" src="./app.js"></script>
 </html>
