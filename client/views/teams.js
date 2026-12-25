@@ -1,4 +1,5 @@
 import { byId, element, flaggedName, teamLogo } from '../ui.js';
+import { teamKey } from '../../shared/teams.js';
 
 const teamGrid = byId('teams');
 const roster = byId('roster');
@@ -48,6 +49,7 @@ export function renderTeams(teams, selectedTeam, onSelect) {
     (button?.hasAttribute('data-omitted') ? byId('expand') : button)?.focus();
   };
 
+  const rosters = new Map();
   const fragment = document.createDocumentFragment();
   for (const team of teams) {
     const button = document.createElement('button');
@@ -57,12 +59,15 @@ export function renderTeams(teams, selectedTeam, onSelect) {
     const logo = teamLogo(team.label);
     if (logo) button.append(logo);
     button.append(element('span', team.label));
-    button.addEventListener('click', () => {
+    function open() {
       selectedTeam = team.label;
       showRoster(team);
       onSelect(selectedTeam);
       back.focus();
-    });
+    }
+    button.addEventListener('click', open);
+    const key = teamKey(team.label);
+    rosters.set(key, rosters.has(key) ? null : open);
     fragment.append(button);
   }
   teamGrid.replaceChildren(fragment);
@@ -74,4 +79,5 @@ export function renderTeams(teams, selectedTeam, onSelect) {
     teamGrid.hidden = false;
     roster.hidden = true;
   }
+  return rosters;
 }

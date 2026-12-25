@@ -29,7 +29,7 @@ The sections below cover setup, direct commands for scripting and the Reddit wor
 
 | Task | Local tool | Reddit action |
 |---|---|---|
-| Start a tournament | `prepare_event.py` | Subreddit menu → **Manage tournament board** |
+| Start a tournament | `npm.cmd run tournament` | **Manage tournament board** → paste the export, optionally add a PandaScore series ID, then **Save and open** |
 | Refresh rosters, talent, venue or format | `prepare_event.py` | Paste the new `MB1.` export into **Manage tournament board** |
 | Add matchups or correct times for one day | `export_matchday.py` | Board post menu → **Import matchday fixtures** |
 | Open an existing board | None | **Manage tournament board** → select the saved event |
@@ -84,14 +84,55 @@ After a successful preparation, copy the export from the text file or run the fo
 Get-Content -Raw "tools/exports/blast-bounty-season-1-2027.txt" | Set-Clipboard
 ~~~
 
-1. Open the target subreddit's moderator menu and choose **Manage tournament board**.
-2. Leave **Choose a saved tournament** blank. Paste the entire export into **Or paste a tournament export**.
-3. Choose **Save and open**. This creates a Reddit post if the tournament has no board in that subreddit. Otherwise, it updates and opens the existing post.
-4. Check the post title and all three tabs. Pin the post and apply flair as appropriate.
+For automatic updates, find the whole event's PandaScore series ID first. For example, run `npm.cmd run pandascore -- --search pgl-masters-bucharest` and select the main event for 2026 (`11118`), avoiding the qualifiers. See [developer setup](DEVELOPMENT.md#pandascore-server-setup) for the one-time app configuration.
 
-To reopen an existing board without changing it, choose the saved tournament and leave the export field empty. The first time you select a saved event without a board, this action creates its post.
+1. Open the target subreddit's moderator menu and choose **Manage tournament board**.
+2. Paste the entire `MB1.` export into **Or paste a tournament export**, or choose a saved tournament.
+3. For automatic fixtures and scores, enter the numeric **PandaScore series ID** for that tournament. Leave it blank to use manual fixtures on a new board or keep the existing setup on an update.
+4. Choose **Save and open**. This creates one post or opens the existing one. Check the title, schedule and teams before pinning it.
+
+The app checks the series before saving. If PandaScore lists dated rounds with opponents still to be decided, the board keeps its saved fixtures until confirmed pairings arrive. If the series has no usable schedule or the request fails, check the ID or save without it and link later. A linked board updates automatically during the tournament. Use the next section for manual corrections or to change the link.
 
 ## 4. Add the next matchday or correct a time
+
+### Optional PandaScore schedule
+
+For an existing board, try the local PandaScore tool when new pairings are announced. Run it from `Devvit-Bounty` in a terminal. Paste your API token at the hidden prompt, or supply it through the `PANDASCORE_TOKEN` environment variable. Keep the token out of source files and Reddit forms.
+
+~~~powershell
+# List running CS2 series or search by part of the series slug.
+npm.cmd run pandascore
+npm.cmd run pandascore -- --search pgl-masters-bucharest
+
+# A series covers the entire event. The bracketed IDs in its schedule identify stages.
+npm.cmd run pandascore -- --series 11118
+npm.cmd run pandascore -- --teams 22222
+
+# Preview the server feed with a ten-minute refresh. Stop with Ctrl+C.
+npm.cmd run pandascore -- --series 11118 --event pgl-masters-bucharest-2026 --preview
+
+# Export the opening day of PGL Masters Bucharest 2026.
+npm.cmd run pandascore -- --series 11118 --event pgl-masters-bucharest-2026 --date 2026-10-24
+~~~
+
+Check the series, date and pairings against the board. The tool selects the day in the venue's time zone and prints times in UTC. It skips canceled matches, unknown opponents and unscheduled slots. A saved roster helps resolve team names. If a name is ambiguous or missing from that roster, use the saved page method below.
+
+Paste the JSON from `tools/exports/pandascore/` into **Import matchday fixtures** only after checking the full day. This replaces that day's fixtures. The file contains pairings and times only. The preview also shows results and refreshes even for historical tournaments while you test. Neither command posts to Reddit.
+
+### Automatic updates on a linked board
+
+This requires a build with **PandaScore updates**, Devvit HTTP access to `api.pandascore.co` and a configured app secret. See [developer setup](DEVELOPMENT.md#pandascore-server-setup).
+
+If you entered the series ID when creating the board, setup is complete. To check, change or remove the link later, use the post menu.
+
+1. Open the main tournament post as a moderator. Choose **PandaScore updates**.
+2. Enter the whole event's numeric series ID, such as `11118` for PGL Masters Bucharest 2026. Check the tournament name and dates first. A stage ID covers only part of the event.
+3. Save to load the schedule immediately. Check the first day and the final against the source. An unsuccessful link leaves the previous schedule in place.
+4. To restore the original schedule, clear the ID and save. Any manual matchday imports stay in effect.
+
+The server refreshes linked boards every ten minutes from the day before the start through the day after the final in the venue's time zone. It keeps the last successful schedule on request failures. A linked series supplies the base fixtures, in-progress status and final scores. A manual day import takes priority for that entire day, so later automatic pairings on that date require a new manual import. Unambiguous matches on that day can still receive scores. Reddit results take precedence and supply discussion links.
+
+### Saved Liquipedia page
 
 Save a fresh copy of the **full** tournament page once the next pairings are announced. Each matchday import replaces the fixture list for that date. A partial page could leave matches out.
 

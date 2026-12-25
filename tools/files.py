@@ -1,4 +1,5 @@
 """Paths and safe writes shared by the local commands."""
+import json
 import os
 from pathlib import Path
 
@@ -21,3 +22,10 @@ def atomic_write(path: Path, content: str) -> None:
         temporary.replace(path)
     finally:
         temporary.unlink(missing_ok=True)
+
+
+def write_matchday(event_id, day, matches, directory=EXPORTS):
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"{event_id}-{day}.json"
+    atomic_write(path, json.dumps({"eventId": event_id, "date": day, "matches": matches}))
+    return path

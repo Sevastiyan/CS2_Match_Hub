@@ -40,7 +40,7 @@ Optional settings in an event file include names for recognized discussion title
 After installing the build with tournament imports, the same app can accept new events and revised guides. Local preparation does not change Reddit.
 
 1. Open the generated `tools/exports/<id>.txt` file and copy the entire line starting with `MB1.`. This contains compressed tournament data without local sample fixtures or image files.
-2. In the subreddit menu, choose **Manage tournament board**. Leave the saved tournament picker blank, paste the export and choose **Save and open**. This creates a post if the tournament has no board yet.
+2. In the subreddit menu, choose **Manage tournament board**. Paste the export and optionally enter the PandaScore series ID for automatic updates. Choose **Save and open**. This creates a post if the tournament has no board yet. A blank series field preserves the current setup.
 3. For updates, repeat with a new export. The event ID, title, source and time zone must match. Redis stores the imported version per subreddit. It takes precedence over the bundled configuration. The post ID, comments, discussions and separate matchday overrides stay in place. A nonempty tournament schedule replaces the underlying schedule. An empty schedule preserves it.
 
 To open a saved tournament or create its first board without an export, choose it in the picker and leave the paste field empty. For fixture changes on one date, use **Import matchday fixtures** instead.
@@ -54,6 +54,14 @@ Save a tournament page from [Liquipedia Counter-Strike](https://liquipedia.net/c
 From this folder, run `python tools/import_logos.py` to process all saved pages. Pass an HTML path to process one tournament. It reads embedded PNGs offline, preserves existing files and skips the branded BetBoom Team, PARIVISION and 1w Team variants. The saved HTML is gitignored. The app bundle includes the generated PNGs through `client/logos`. Restart the build or playtest after importing.
 
 For a new team, add a transparent PNG named after the lowercase team name with spaces and punctuation removed. For example, Team Liquid uses `teamliquid.png`. Short names are mapped in `client/app.js`. Restart the build or playtest after adding files. Teams without a matching PNG display by name.
+
+## PandaScore server setup
+
+Use `npm.cmd run pandascore -- --series 11118 --event pgl-masters-bucharest-2026 --preview` to test the server adapter locally. The command prompts for the token. The preview fetches on startup and every ten minutes until stopped. The regular preview remains offline.
+
+For a Reddit test, verify Devvit permits HTTP requests to `api.pandascore.co` and the PandaScore plan allows the intended use. After installing the development build, set the global secret from a private terminal with `.\node_modules\.bin\devvit.cmd settings set pandascoreToken`. The CLI may display what you type. Keep tokens out of the project, logs, screenshots and board forms. Link a series on a test board as described in the [tournament guide](TOURNAMENT_GUIDE.md#automatic-updates-on-a-linked-board).
+
+The Devvit cron endpoint handles linked boards per installation. A series of up to 100 matches normally costs six requests per hour during its refresh window, plus the initial link. Each additional page adds a request per refresh. All installations share the app token. Board readers only query cached data. Verify the scheduled refresh and Old Reddit fallback on the development subreddit before release.
 
 ## Reddit playtest
 
@@ -104,4 +112,4 @@ The app expects a recognized tournament name in the title and a score in a table
 
 The scheduled time determines **Upcoming** and **Scheduled now**. After a three-hour window, an unmatched scheduled row shows **Result pending**. A discussion shows **Discussion open**, and a table with a valid result shows **Final**. The score is taken from the linked Reddit thread.
 
-Run the parser and state tests with `npm.cmd test`.
+Run the parser and state tests with `npm.cmd test`. Run offline PandaScore export tests with `python -m unittest discover -s tools -p test_pandascore.py`.

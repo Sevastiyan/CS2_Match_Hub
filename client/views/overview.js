@@ -45,13 +45,13 @@ export function renderOverview(data) {
   if (data.location) items.push({
     label: 'Location', text: data.location, country: data.country, code: data.countryCode,
   });
-  if (data.dates) {
+  if (data.dates || (data.startDate && data.endDate)) {
     const dates = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
     const range = data.startDate && data.endDate
       ? dates.formatRange(new Date(data.startDate), new Date(data.endDate)) : data.dates;
     items.push({ label: 'Dates', text: range });
   }
-  const order = ['Organizer', 'Location', 'Venue', 'Dates', 'Teams', 'Prize pool'];
+  const order = ['Location', 'Dates', 'Venue', 'Organizer', 'Teams', 'Prize pool'];
   items.sort((a, b) => order.indexOf(a.label) - order.indexOf(b.label));
   const format = itemsFor('Format');
   const talent = itemsFor('Broadcast').filter(item =>

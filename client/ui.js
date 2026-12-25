@@ -1,17 +1,9 @@
+import { teamKey } from '../shared/teams.js';
+
 export const byId = id => document.getElementById(id);
 
 const logos = new Set(TEAM_LOGOS);
 const flags = new Set(COUNTRY_FLAGS);
-const aliases = new Map(Object.entries({
-  navi: 'natusvincere', g2: 'g2esports', fut: 'futesports', spirit: 'teamspirit',
-  liquid: 'teamliquid', vitality: 'teamvitality', falcons: 'teamfalcons', faze: 'fazeclan',
-  nip: 'ninjasinpyjamas', mongolz: 'themongolz', aurora: 'auroragaming',
-  '9z': '9zteam', imperial: 'imperialesports', lvg: 'lynnvisiongaming',
-  parivision: 'pvision', betboom: 'bbteam', betboomteam: 'bbteam', '100t': '100thieves',
-  bb: 'bbteam', nemiga: 'nemigagaming', dendele: 'dendelecs',
-  bbl: 'bblesports', luminosity: 'luminositygaming', gl: 'gamerlegion',
-  apogee: 'betclicapogeeesports', apogeeesports: 'betclicapogeeesports',
-}));
 
 export function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -21,8 +13,7 @@ export function element(tag, text, className) {
 }
 
 export function teamLogo(name) {
-  const key = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const file = (aliases.get(key) ?? key) + '.png';
+  const file = teamKey(name) + '.png';
   if (logos.has(file)) {
     const image = new Image();
     image.alt = '';

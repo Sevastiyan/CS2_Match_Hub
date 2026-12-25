@@ -2,7 +2,7 @@ import './reddit-links.js';
 import { tournamentDays, matchdayDate } from '../shared/dates.js';
 import { context, getWebViewMode, requestExpandedMode } from '@devvit/web/client';
 import { byId, updateLink } from './ui.js';
-import { renderMatches } from './views/matches.js';
+import { renderMatches, updateCountdowns } from './views/matches.js';
 import { renderOverview } from './views/overview.js';
 import { renderTeams } from './views/teams.js';
 
@@ -12,8 +12,10 @@ const hide = byId('hide');
 let previous;
 let schedule;
 let chosenDay;
+let revealDay = false;
 let selectedTeam;
 let previousTeams;
+let rosters;
 
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
 const preview = !context && ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -31,18 +33,34 @@ function fitPanel() {
   for (const node of panel.querySelectorAll('[data-omitted]')) node.removeAttribute('data-omitted');
   if (expanded) return;
   const bottom = panel.getBoundingClientRect().bottom;
+  // Keep the live match visible on busy days without introducing an inline scroller.
+  const live = panel.querySelector('tr.live');
+  if (live) {
+    let excess = live.getBoundingClientRect().bottom - bottom;
+    for (const row of live.parentElement.rows) {
+      if (row === live || excess <= 0) break;
+      excess -= row.nextElementSibling.offsetTop - row.offsetTop;
+      row.setAttribute('data-omitted', '');
+    }
+  }
   const entries = panel.querySelectorAll('tbody tr, dl:not(#lineup) > div, #lineup dd, #teams button');
   const omitted = Array.from(entries).filter(entry => entry.getBoundingClientRect().bottom > bottom);
   for (const entry of omitted) entry.setAttribute('data-omitted', '');
   for (const table of panel.querySelectorAll('table')) {
     if (!table.querySelector('tbody tr:not([data-omitted])')) table.setAttribute('data-omitted', '');
   }
-  expand.textContent = omitted.length ? 'View all ↗' : 'Expand ↗';
+  expand.textContent = panel.querySelector('[data-omitted]') ? 'View all ↗' : 'Expand ↗';
 }
 
 function draw() {
-  renderMatches(schedule, expanded, chosenDay, selectDay);
+  renderMatches(schedule, expanded, chosenDay, selectDay, rosters);
   fitPanel();
+  if (revealDay && schedule && panel.id === 'matches-panel') {
+    const day = chosenDay ?? schedule.initial;
+    const table = Array.from(panel.querySelectorAll('table')).find(t => t.dataset.day === day);
+    if (table) panel.scrollTop += table.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+    revealDay = false;
+  }
 }
 
 function selectDay(day) {
@@ -51,14 +69,14 @@ function selectDay(day) {
   byId('dates').querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
 }
 
-utc.addEventListener('change', draw);
+byId('time-mode').addEventListener('change', draw);
 hide.addEventListener('change', draw);
 
 expand.addEventListener('click', event => {
   if (!preview) {
     try {
       localStorage.setItem(viewKey, JSON.stringify({
-        panel: panel.id, team: selectedTeam, utc: utc.checked, hide: hide.checked,
+        panel: panel.id, team: selectedTeam, day: chosenDay, utc: utc.checked, hide: hide.checked,
       }));
     } catch {
       // Some clients isolate storage between web views.
@@ -67,6 +85,7 @@ expand.addEventListener('click', event => {
     return;
   }
   expanded = !expanded;
+  revealDay = expanded && panel.id === 'matches-panel';
   document.documentElement.classList.toggle('expanded', expanded);
   expand.textContent = 'Collapse';
   draw();
@@ -118,9 +137,10 @@ async function refresh() {
       const teams = data.guide?.find(group => group.title === 'Teams')?.items ?? [];
       const rosterSnapshot = JSON.stringify(teams);
       if (rosterSnapshot !== previousTeams) {
-        renderTeams(teams, selectedTeam, team => {
+        rosters = renderTeams(teams, selectedTeam, team => {
           selectedTeam = team;
-          fitPanel();
+          if (team && panel.id !== 'teams-panel') selectTab(byId('teams-tab'));
+          else fitPanel();
         });
         previousTeams = rosterSnapshot;
       }
@@ -129,6 +149,8 @@ async function refresh() {
       schedule = tournamentDays(data);
       draw();
       previous = snapshot;
+    } else {
+      updateCountdowns();
     }
     message.textContent = '';
   } catch {
@@ -145,6 +167,8 @@ if (expanded) {
     const tab = tabs.find(tab => tab.getAttribute('aria-controls') === view?.panel);
     if (tab) {
       selectedTeam = view.team;
+      chosenDay = view.day;
+      revealDay = tab.id === 'matches-tab';
       utc.checked = view.utc === true;
       hide.checked = view.hide === true;
       selectTab(tab);

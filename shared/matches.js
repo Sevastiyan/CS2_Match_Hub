@@ -1,4 +1,5 @@
 import { fixtureDay } from './dates.js';
+import { teamKey } from './teams.js';
 
 const matchLink = /^https:\/\/(?:www\.)?hltv\.org\/matches\/(\d+)\//i;
 const redditId = /^t3_([a-z0-9]+)$/i;
@@ -57,7 +58,7 @@ export function readDiscussion({ id, title, body, editedAt, createdAt }, event) 
 }
 
 export function pairing(teams) {
-  return teams.map(key).sort().join('|');
+  return teams.map(teamKey).sort().join('|');
 }
 
 export function boardRows(schedule, discussions, now = Date.now()) {
@@ -76,9 +77,11 @@ export function boardRows(schedule, discussions, now = Date.now()) {
     }
     row.matchId ??= post.matchId;
     if (!post.score) row.discussionUrl = post.url;
-    row.url = post.url;
     if (post.score) {
-      row.score = key(row.teams[0]) === key(post.teams[0]) ? post.score : post.score.split('–').reverse().join('–');
+      row.url = post.url;
+      row.score = teamKey(row.teams[0]) === teamKey(post.teams[0]) ? post.score : post.score.split('–').reverse().join('–');
+    } else if (!row.score) {
+      row.url = post.url;
     }
   }
 
@@ -86,6 +89,7 @@ export function boardRows(schedule, discussions, now = Date.now()) {
     const start = Date.parse(row.startsAt);
     let status = 'Start time TBA';
     if (row.score) status = 'Final';
+    else if (row.running) status = 'In progress';
     else if (row.url) status = 'Discussion open';
     else if (start > now) status = 'Upcoming';
     else if (start && now < start + 3 * 60 * 60 * 1000) status = 'Scheduled now';

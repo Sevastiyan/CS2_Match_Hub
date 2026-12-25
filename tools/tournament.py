@@ -1,11 +1,10 @@
 """Guided local preparation, matchday export and preview."""
-import json
 import os
 import subprocess
 import sys
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from files import APP, EXPORTS, atomic_write
+from files import APP, write_matchday
 from parsers.fixtures import dated_fixtures
 from prepare_event import prepare, read_page
 
@@ -47,9 +46,7 @@ def export_day(soup, event):
     day = dates[choose(f"Choose a matchday in {zone}", labels)]
     for match in days[day]:
         print("  " + " vs ".join(match["teams"]))
-    EXPORTS.mkdir(parents=True, exist_ok=True)
-    path = EXPORTS / f"{event['id']}-{day}.json"
-    atomic_write(path, json.dumps({"eventId": event["id"], "date": day, "matches": days[day]}))
+    path = write_matchday(event["id"], day, days[day])
     print(f"Matchday export saved to {path}")
     return path
 
@@ -75,7 +72,7 @@ def main():
         print("On the board post, choose Import matchday fixtures. This replaces that day's fixtures.")
     else:
         event, path = prepare(page, soup, tournament, existing, timezone)
-        print("In the subreddit menu, choose Manage tournament board and paste the export.")
+        print("In Manage tournament board, paste the export, optionally enter the PandaScore series ID, then Save and open.")
     if os.name == "nt" and confirm("Copy this export to the clipboard?"):
         subprocess.run(["clip.exe"], input=path.read_bytes(), check=True)
         print("Copied.")

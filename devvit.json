@@ -19,8 +19,19 @@
     "entry": "index.cjs"
   },
   "permissions": {
+    "http": { "domains": ["api.pandascore.co"] },
     "reddit": true,
     "redis": true
+  },
+  "settings": {
+    "global": {
+      "pandascoreToken": { "type": "string", "isSecret": true }
+    }
+  },
+  "scheduler": {
+    "tasks": {
+      "refresh-pandascore": { "endpoint": "/internal/cron/pandascore", "cron": "*/10 * * * *" }
+    }
   },
   "triggers": {
     "onAppUpgrade": "/internal/upgrade",
@@ -29,6 +40,7 @@
     "onPostDelete": "/internal/delete"
   },
   "forms": {
+    "pandascoreSeries": "/internal/pandascore/save",
     "selectTournament": "/internal/boards/create",
     "importMatchday": "/internal/matchday/save"
   },
@@ -48,6 +60,14 @@
         "forUserType": "moderator",
         "location": "post",
         "endpoint": "/internal/matchday",
+        "postFilter": "currentApp"
+      },
+      {
+        "label": "PandaScore updates",
+        "description": "Link a series to refresh fixtures and results every ten minutes",
+        "forUserType": "moderator",
+        "location": "post",
+        "endpoint": "/internal/pandascore/form",
         "postFilter": "currentApp"
       },
       {

@@ -3,6 +3,7 @@ import { context, createServer, getServerPort, reddit } from '@devvit/web/server
 import { upgrade, getBoard, selectBoard, createBoard } from './tournaments.js';
 import { today, importForm, importFixtures } from './matchdays.js';
 import { syncDiscussion, removePost } from './discussions.js';
+import { seriesForm, saveSeries, refreshSeries } from './updates.js';
 
 async function requireModerator(_req, res, next) {
   const username = await reddit.getCurrentUsername();
@@ -20,6 +21,9 @@ app.use(express.json());
 
 app.get('/api/board', getBoard);
 app.post('/internal/upgrade', upgrade);
+app.post('/internal/cron/pandascore', refreshSeries);
+app.post('/internal/pandascore/form', requireModerator, seriesForm);
+app.post('/internal/pandascore/save', requireModerator, saveSeries);
 app.post('/internal/boards/select', selectBoard);
 app.post('/internal/boards/create', requireModerator, createBoard);
 app.post('/internal/matchday', today);
